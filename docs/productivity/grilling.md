@@ -2,7 +2,7 @@
 
 `grilling` is the interview loop that stress-tests a plan, a decision, or an idea before anyone acts on it. It maps the subject as a **design tree**: every decision branches into the decisions that hang off it, and interviews you branch by branch until no assumption stays unstated.
 
-It plans in rounds but asks one question at a time. Each **round** is the whole **frontier**: every decision whose prerequisites are already settled, and nothing else. Two questions never share a round if one depends on the other; a question that hinges on an answer still open belongs to a later round. Your answers settle decisions, the frontier moves outward, and the next round asks what that unblocked. Thirteen questions typically land in about three rounds rather than thirteen.
+It asks one question at a time, and only a question whose prerequisites are already settled, so it never asks you something that depends on an answer it hasn't heard. It reads every reply before asking the next question: if you asked something back, it answers you first; if you changed direction, it reworks the tree before going on.
 
 ## When to reach for it
 
@@ -18,17 +18,15 @@ Typing `/grilling` directly gets you the plain interview and nothing else. Where
 | A question that talking cannot settle: how something should look or feel | [prototype](https://aihero.dev/skills-prototype): build the throwaway version, then come back |
 | A skill of your own that needs an interview | Invoke `/grilling` from it, rather than writing another interview |
 
-## The round, the frontier, and who decides
+## The tree, the question, and who decides
 
-The skill rests on three ideas.
+The **design tree** is the model of the subject: decisions with decisions hanging off them. The agent only asks a question once everything it depends on is settled, and after each answer it updates the tree and picks the next question from what that answer unblocked.
 
-The **design tree** is the model of the subject: decisions with decisions hanging off them. The **frontier** is the set of decisions whose prerequisites are all settled: the only questions the agent can ask yet. A **round** is one frontier, asked in full and answered in full.
+Every question stands on its own message: a title behind a `❓`, what it decides and the facts it rests on, the candidate answers, and the recommendation with its reason on a `➡️` line. It is worded so "yes" accepts the recommendation. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
 
-Inside a round, the agent asks one question per message, each standing on its own: titled "Round r, question i of n" behind a `❓`, then what it decides and the facts it rests on, the candidate answers, and the recommendation with its reason on a `➡️` line. Your answers are held until the round is complete; then the agent recomputes the frontier. With the grill-queue mod installed, the agent hands the round to the mod, which feeds the questions back one at a time, keeps a status line above your prompt, and returns the answers together. The format has one known problem. The recommendation sometimes argues *against* the question as it was worded, so agreeing with the recommendation means answering "no" to the question. When that happens, answer the recommendation and say so.
+Not every reply is an answer, and the agent checks which it got. A question from you gets answered, then the open question is asked again. Pushback or a change of direction reshapes the tree: questions it made moot are dropped, and the ones it opened come next. Only an answer settles a decision.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. The round does not wait for that research; only the questions that depend on it wait. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
-
-The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. The only guard is to tell it. That reopens the affected branch in the next round.
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you, and asks you something that doesn't depend on it in the meantime. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when every branch of the tree is visited. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
 ## What lives here and what lives in the wrappers
 
@@ -36,23 +34,20 @@ This page covers the mechanism. The wrapper skills' pages answer the questions p
 
 | Question | Where it is answered |
 | --- | --- |
-| The tree, the frontier, rounds, the question format, facts vs decisions | Here |
+| The tree, the question format, replies that are not answers, facts vs decisions | Here |
 | How long a session should run, what to do with a question you can't answer by talking, how to avoid nodding along | [grill-me](https://aihero.dev/skills-grill-me) |
 | What gets written to `GLOSSARY.md`, what becomes an ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
 
 ## Common questions
 
-**Why one question at a time instead of the whole round at once?**
-A batch of questions, or a picker dialog, squeezes each question's context into a line, and the reasons behind it get lost. One question per message keeps every fact it rests on in front of you while you answer. Rounds still decide which questions can be asked together; they just arrive one by one.
+**Why one question at a time instead of a batch?**
+A batch of questions, or a picker dialog, squeezes each question's context into a line, and the reasons behind it get lost. One question per message keeps every fact it rests on in front of you, and lets you ask back or change direction before the next question is built on the old plan.
 
 **Where did `/batch-grill-me` go?**
-Into this skill. Round-based questioning shipped briefly as a separate skill, then moved into `grilling` itself, so everything built on the primitive (`grill-me`, `grill-with-docs`, `triage`, `wayfinder`) got it at once. There is no `batch-grill-me` to install, and no separate sequential skill either; one-at-a-time is now the default.
-
-**Asking a whole round at once must lose the questions my earlier answers would have raised. Doesn't it?**
-This is the most common objection to rounds, and the frontier answers it. A round only contains questions that do not depend on each other, so no answer in a round can invalidate another question in that round. Your answers still change what comes after them, because the agent works out each next round from scratch. You do lose something, but less than "all questions at once" implies. See the frontier's limit above.
+Round-based questioning shipped as a separate skill, then moved into `grilling`, then gave way to one question at a time. There is no `batch-grill-me` to install.
 
 **It ran out of questions and started building.**
-The confirmation gate exists for this. The skill is finished when you say the understanding is shared, not when the frontier empties. Weaker and faster [models](https://www.aihero.dev/ai-coding-dictionary/model) still skip the gate. Users report this most often on lower-effort or non-frontier models, which collapse "interview until shared understanding" into a couple of questions and an outline. If yours does it, the reliable fix is a line in your own `AGENTS.md` or `CLAUDE.md` telling the agent not to implement without permission.
+The confirmation gate exists for this. The skill is finished when you say the understanding is shared, not when the questions run out. Weaker and faster [models](https://www.aihero.dev/ai-coding-dictionary/model) still skip the gate. Users report this most often on lower-effort or non-frontier models, which collapse "interview until shared understanding" into a couple of questions and an outline. If yours does it, the reliable fix is a line in your own `AGENTS.md` or `CLAUDE.md` telling the agent not to implement without permission.
 
 **It answered its own questions instead of asking me.**
 That is a bug in the run, and it is the reason the skill's text separates facts from decisions. It happens most when another skill runs `grilling` to resolve a ticket, and the agent takes that task as permission to keep moving. The same constraint is why there is no async mode. People have asked for a variant that reads a GitHub issue and posts one consolidated decision memo, and that is a different skill, because a grilling session that nobody answers has produced the agent's opinion rather than yours.
@@ -68,14 +63,13 @@ This is a real bug, still unfixed, and users report it across [harnesses](https:
 
 ## It's working if
 
-- Each question arrives on its own, labelled "question i of n", with enough context that you never scroll back to answer it, and its recommendation on a `➡️` line.
-- The first round asks what should happen once the plan succeeds and what, other than you or the agent, will show it worked, before any question about the plan's details.
-- Nothing in a round needs another question in the same round answered first.
-- Later rounds ask things the first round could not have asked.
+- Each question arrives on its own, with enough context that you never scroll back to answer it, and its recommendation on a `➡️` line.
+- The first questions ask what should happen once the plan succeeds and what, other than you or the agent, will show it worked, before any question about the plan's details.
+- When you ask it something mid-interview, it answers before moving on.
+- When you change direction, the next question reflects the change.
 - It goes and looks facts up (reading files, dispatching a sub-agent) rather than asking you something it could have found out.
-- Research running in the background does not stall the round; only the questions that depend on it wait.
+- Research running in the background does not stall the interview; only the questions that depend on it wait.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
-- The agent recomputes the frontier only after the whole round is answered.
 
 ## Where it fits
 
