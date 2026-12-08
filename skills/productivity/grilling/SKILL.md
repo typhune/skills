@@ -28,6 +28,6 @@ Word each question so "yes" accepts your recommended answer.
 - If the user pushed back or changed direction, rework the tree first: drop the questions the change made moot, and ask what it opened up.
 - Only an answer settles the decision. Then pick the next question from the updated tree.
 
-Finding _facts_ is your job, never the user's. When a question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: ask a question that doesn't depend on the lookup while it runs. The _decisions_ are the user's: put each to them and wait.
+Finding _facts_ is your job, never the user's. When a question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
 The session is done when every branch of the design tree is visited and nothing is left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

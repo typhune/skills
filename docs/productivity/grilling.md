@@ -26,7 +26,7 @@ Every question stands on its own message: a title behind a `❓`, what it decide
 
 Not every reply is an answer, and the agent checks which it got. A question from you gets answered, then the open question is asked again. Pushback or a change of direction reshapes the tree: questions it made moot are dropped, and the ones it opened come next. Only an answer settles a decision.
 
-The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you, and asks you something that doesn't depend on it in the meantime. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when every branch of the tree is visited. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
+The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when every branch of the tree is visited. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
 ## What lives here and what lives in the wrappers
 
