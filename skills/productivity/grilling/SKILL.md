@@ -30,4 +30,4 @@ Word each question so "yes" accepts your recommended answer.
 
 Finding _facts_ is your job, never the user's. When a question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
-The session is done when every branch of the design tree is visited and nothing is left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when every branch of the design tree is visited, every fact is looked up, and nothing is left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
